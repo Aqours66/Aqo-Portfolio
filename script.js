@@ -11,7 +11,7 @@
 
 /* Resume: a file or link, e.g. "resume.pdf" or a full URL. Used by every resume button.
    Leave it as "#" and the resume buttons stay hidden until you have one. */
-const RESUME = "#";
+const RESUME = "assets/Ong_Wei_An_Resume.pdf";
 
 /* Your contact details. Used by every email and social link on the page.
    Leave LINKEDIN or GITHUB as "" (or "#") to hide that link. */
