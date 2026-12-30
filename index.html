@@ -56,8 +56,8 @@
       <a href="#top">Ong</a>
       <button class="navtoggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav"><span></span><span></span><span></span></button>
       <nav id="mainnav" aria-label="Main">
-        <a href="#about">About</a>
         <a href="#projects">Projects</a>
+        <a href="#about">About</a>
         <a href="#services">Services</a>
         <a href="#experience">Experience</a>
         <a href="#faq">FAQ</a>
@@ -73,7 +73,7 @@
         <h1>All projects</h1>
         <p class="lede">Pick a type or category, then open a project to see what I built.</p>
         <div class="filters filters-types" id="types" role="group" aria-label="Project type"></div>
-        <div class="filters" id="filters" role="group" aria-label="Project categories"></div>
+        <div class="filters" id="filters" hidden role="group" aria-label="Project categories"></div>
         <div class="grid" id="grid"></div>
       </div>
 
@@ -96,10 +96,32 @@
           </dl>
         </div>
       <div class="win">
-        <a class="win-site one" data-project="Petal &amp; Stem" href="#projects" aria-label="Open Petal &amp; Stem demo project"><span class="win-bar">Petal &amp; Stem (demo project)</span><span class="win-view"><span class="win-page"><img src="assets/images/petal-and-stem/petal-and-stem-01-hero.webp" alt=""><img src="assets/images/petal-and-stem/petal-and-stem-02-ready-made.webp" alt=""><img src="assets/images/petal-and-stem/petal-and-stem-03-how-it-works.webp" alt=""></span></span></a>
-        <a class="win-site two" data-project="Northwind Cycles" href="#projects" aria-label="Open Northwind Cycles demo project"><span class="win-bar">Northwind Cycles (demo project)</span><span class="win-view"><span class="win-page"><img src="assets/images/northwind-cycles/northwind-cycles-01-home.webp" alt=""><img src="assets/images/northwind-cycles/northwind-cycles-02-popular-bikes.webp" alt=""><img src="assets/images/northwind-cycles/northwind-cycles-03-reviews.webp" alt=""></span></span></a>
+        <div class="win-group" id="winSites" aria-label="Demo project"></div>
+        <div class="win-view" id="winView">
+          <div class="device" id="winDevice"><div class="screen" id="winScreen"><iframe id="winFrame" title="Live demo site"></iframe></div></div>
+        </div>
+        <div class="win-foot">
+          <div class="win-group" id="winSizes" aria-label="Screen size">
+            <button type="button" data-w="1280" aria-label="Desktop" title="Desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H5zM2 19h20"/></svg></button>
+            <button type="button" data-w="768" aria-label="Tablet" title="Tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M11 18h2"/></svg></button>
+            <button type="button" data-w="390" aria-label="Phone" title="Phone"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="M11 18h2"/></svg></button>
+          </div>
+          <a class="win-open" id="winOpen" target="_blank" rel="noopener">Open the live demo &#8599;</a>
+        </div>
       </div>
       </div>
+
+      <div class="divider" aria-hidden="true"></div>
+
+      <!-- Projects (cards and filters are built by script.js) -->
+      <section id="projects">
+        <h2 class="title">Projects</h2>
+        <p class="sub">A few of my best projects. Open one to see what I built.</p>
+        <div class="filters filters-types" id="hTypes" role="group" aria-label="Project type"></div>
+        <div class="filters" id="hFilters" hidden role="group" aria-label="Project categories"></div>
+        <div class="grid" id="featured"></div>
+        <p class="more"><a class="btn" href="#/projects">View all projects &rarr;</a></p>
+      </section>
 
       <div class="divider" aria-hidden="true"></div>
 
@@ -111,18 +133,6 @@
           <div class="work-card build"><h3>I build</h3><ul><li>WordPress and Elementor pages</li><li>WooCommerce changes</li><li>Custom CSS, JavaScript and PHP</li><li>Plain HTML, CSS and JavaScript websites</li></ul></div>
         </div>
         <p class="work-end">The result matches your design and is easy to update later.</p>
-      </section>
-
-      <div class="divider" aria-hidden="true"></div>
-
-      <!-- Projects (cards and filters are built by script.js) -->
-      <section id="projects">
-        <h2 class="title">Projects</h2>
-        <p class="sub">A few of my best projects. Open one to see what I built.</p>
-        <div class="filters filters-types" id="hTypes" role="group" aria-label="Project type"></div>
-        <div class="filters" id="hFilters" role="group" aria-label="Project categories"></div>
-        <div class="grid" id="featured"></div>
-        <p class="more"><a class="btn" href="#/projects">View all projects &rarr;</a></p>
       </section>
 
       <div class="divider" aria-hidden="true"></div>
@@ -216,8 +226,8 @@
         <nav aria-label="Footer">
           <h3>Explore</h3>
           <ul>
-            <li><a href="#about"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>About</a></li>
             <li><a href="#projects"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Projects</a></li>
+            <li><a href="#about"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>About</a></li>
             <li><a href="#experience"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/></svg>Experience</a></li>
           </ul>
         </nav>

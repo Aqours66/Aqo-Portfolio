@@ -505,16 +505,35 @@ function setupBrowser({ typesEl, catsEl, gridEl, limit = 0 }) {
     });
   }
 
+  // Render, then glide the cards that stay on screen from their old place to the new one
+  function renderMoving() {
+    const key = (card) => card.querySelector(".card-link").getAttribute("href");
+    const before = new Map([...gridEl.querySelectorAll(".card")].map((c) => [key(c), c.getBoundingClientRect()]));
+    render();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gridEl.querySelectorAll(".card").forEach((card) => {
+      const old = before.get(key(card));
+      if (!old) return;   // a new card fades in with the usual scroll reveal
+      card.setAttribute("data-r", "");
+      card.classList.add("in");
+      card.querySelector(".shot").style.animation = "none";
+      const now = card.getBoundingClientRect();
+      card.animate({ transform: [`translate(${old.left - now.left}px, ${old.top - now.top}px)`, "none"] },
+        { duration: 450, easing: "cubic-bezier(.2, .7, .2, 1)" });
+    });
+  }
+
   typesEl.innerHTML = PROJECT_TYPES
-    .map(([value, label]) => `<button type="button" data-t="${value}">${esc(label)}</button>`)
+    .map(([value, label]) => `<button type="button" data-t="${value}">${esc(label)} <small>${PROJECTS.filter((p) => value === "All" || p.type === value).length}</small></button>`)
     .join("");
 
   typesEl.addEventListener("click", (e) => {
-    const picked = e.target.dataset.t;
-    if (!picked) return;
-    type = picked;
+    const button = e.target.closest("[data-t]");
+    if (!button) return;
+    type = button.dataset.t;
     category = "All";
-    render();
+    typesEl.style.setProperty("--i", [...typesEl.children].indexOf(button));   // slides the pill
+    renderMoving();
   });
 
   catsEl.addEventListener("click", (e) => {
@@ -650,7 +669,37 @@ function route(event) {
     if (target) target.scrollIntoView();
   }
 }
-addEventListener("hashchange", route);
+addEventListener("hashchange", changePage);
+
+/* The card screenshot grows into the project page image (and shrinks back on the way out).
+   Browsers without view transitions just switch pages as before. */
+function changePage(event) {
+  const oldHash = new URL(event.oldURL).hash;
+  const isProject = (hash) => hash.startsWith("#/project/");
+  const opening = isProject(location.hash) && !isProject(oldHash);
+  const closing = isProject(oldHash) && !isProject(location.hash);
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches || !(opening || closing)) {
+    route(event);
+    return;
+  }
+  const cardShot = (hash) =>
+    [...document.querySelectorAll(`.card-link[href="${hash}"]`)]
+      .map((link) => link.closest(".card").querySelector(".shot"))
+      .find((shot) => shot.offsetParent);   // the one that is on screen, not in a hidden list
+  const bigImage = () => $("gmain") && $("gmain").parentNode;
+  const name = (el) => { if (el) el.style.viewTransitionName = "project-shot"; return el; };
+
+  const from = name(opening ? cardShot(location.hash) : bigImage());
+  let to;
+  const transition = document.startViewTransition(async () => {
+    if (from) from.style.viewTransitionName = "";
+    route(event);
+    to = from && name(opening ? bigImage() : cardShot(oldHash));
+    // wait briefly for the big image, so it doesn't grow as an empty box
+    if (opening && $("gmain")) await Promise.race([$("gmain").decode().catch(() => {}), new Promise((done) => setTimeout(done, 300))]);
+  });
+  transition.finished.finally(() => { if (to) to.style.viewTransitionName = ""; });
+}
 
 /* Left / right arrow keys move between projects on a project page */
 document.addEventListener("keydown", (e) => {
@@ -929,21 +978,42 @@ route();
     el.style.setProperty("--my", e.clientY - r.top + "px");
   });
 
-  /* Hero card leans toward the cursor */
-  const me = document.querySelector(".me");
-  if (me) {
-    me.addEventListener("pointermove", (e) => {
-      const r = me.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      me.style.setProperty("--ry", x * 10 + "deg");
-      me.style.setProperty("--rx", -y * 10 + "deg");
+  /* Project cards lean toward the cursor (the CSS "rotate" property, so the hover lift still works) */
+  let tilted = null;
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest && e.target.closest(".card");
+    if (tilted && tilted !== card) tilted.style.rotate = "";
+    tilted = card;
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.rotate = `${-y} ${x} 0 ${Math.hypot(x, y) * 12}deg`;
+  });
+  document.documentElement.addEventListener("pointerleave", () => { if (tilted) tilted.style.rotate = ""; });
+
+  /* Background code symbols move away from the cursor */
+  const symbolsOnPage = [...sky.querySelectorAll(".sym")];
+  const REACH = 140; // how close the mouse gets before a symbol moves, in px
+  let mouse = null;
+  function repel() {
+    symbolsOnPage.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const [ox, oy] = (el.style.translate || "0px 0px").split(" ").map(parseFloat);
+      // where the symbol would be if it had not been pushed
+      const dx = r.left + r.width / 2 - ox - mouse.x;
+      const dy = r.top + r.height / 2 - (oy || 0) - mouse.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const push = Math.max(0, REACH - d) * 0.7;
+      el.style.translate = `${(dx / d) * push}px ${(dy / d) * push}px`;
+      el.classList.toggle("near", push > 0);
     });
-    me.addEventListener("pointerleave", () => {
-      me.style.removeProperty("--rx");
-      me.style.removeProperty("--ry");
-    });
+    mouse = null;
   }
+  document.addEventListener("pointermove", (e) => {
+    if (!mouse) requestAnimationFrame(repel);
+    mouse = { x: e.clientX, y: e.clientY };
+  });
 })();
 
 
@@ -996,8 +1066,134 @@ document.getElementById("needs").addEventListener("click", (e) => {
 writeBrief("a new WordPress site");
 
 
-/* ---------- Hero window: open the project on click ---------- */
-document.querySelectorAll(".win [data-project]").forEach((link) => {
-  const index = PROJECTS.findIndex((p) => p.title === link.dataset.project);
-  if (index >= 0) link.href = "#/project/" + index;
-});
+/* ---------- Hero window: a live demo site at desktop, tablet or phone width ---------- */
+(function () {
+  const sites = PROJECTS.filter((p) => p.url);
+  const view = $("winView"), frame = $("winFrame");
+  const device = $("winDevice"), screen = $("winScreen");
+  const siteButtons = $("winSites"), sizeButtons = $("winSizes");
+  const SHAPES = { 1280: ["laptop", 1.6], 768: ["tablet", 0.75], 390: ["phone", 0.49] };   // frame, width / height
+  let width = 1280;
+
+  const press = (group, chosen) =>
+    [...group.children].forEach((b) => b.setAttribute("aria-pressed", b === chosen));
+
+  // The site is drawn at the real device width, then scaled down to fit the box
+  function fit() {
+    const [name, ratio] = SHAPES[width];
+    // 16px is the frame border; the laptop also needs room for its base
+    const maxW = view.clientWidth - (name === "laptop" ? 48 : 16);
+    const w = Math.min(maxW, (view.clientHeight - 32) * ratio);
+    device.className = "device " + name;
+    screen.style.width = w + "px";
+    screen.style.height = w / ratio + "px";
+    frame.style.width = width + "px";
+    frame.style.height = width / ratio + "px";
+    frame.style.transform = `scale(${w / width})`;
+    press(sizeButtons, sizeButtons.querySelector(`[data-w="${width}"]`));
+  }
+  function show(i) {
+    frame.src = sites[i].url;
+    $("winOpen").href = sites[i].url;
+    press(siteButtons, siteButtons.children[i]);
+  }
+
+  siteButtons.innerHTML = sites.map((p) => `<button type="button">${esc(p.title)}</button>`).join("");
+  [...siteButtons.children].forEach((b, i) => b.addEventListener("click", () => show(i)));
+  [...sizeButtons.children].forEach((b) => b.addEventListener("click", () => { width = +b.dataset.w; fit(); }));
+  new ResizeObserver(fit).observe(view);
+  show(0);
+
+  /* Auto demo: loops through the devices, pauses while the visitor is using the preview */
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const order = [1280, 768, 390];
+    const win = view.closest(".win");
+    let timer;
+    const stop = () => clearInterval(timer);
+    const start = () => {
+      stop();
+      timer = setInterval(() => {
+        width = order[(order.indexOf(width) + 1) % order.length];
+        fit();
+      }, 3500);
+    };
+    // pointerenter also covers scrolling inside the demo, which sends no events to this page
+    ["pointerenter", "pointerdown", "focusin"].forEach((type) => win.addEventListener(type, stop));
+    ["pointerleave", "focusout"].forEach((type) => win.addEventListener(type, start));
+    start();
+  }
+})();
+
+
+/* ---------- Project cards: hovering scrolls through the screenshots ---------- */
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.addEventListener("pointerover", (e) => {
+    const card = e.target.closest(".card");
+    if (!card || card.contains(e.relatedTarget)) return;   // only when the mouse first enters
+    const link = card.querySelector(".card-link");
+    const project = PROJECTS[link.getAttribute("href").split("/").pop()];
+    if (!project || !project.shots) return;
+
+    const peek = document.createElement("div");
+    peek.className = "peek";
+    peek.innerHTML = project.shots.map((url) => `<img src="${esc(url)}" alt="">`).join("");
+    const shot = card.querySelector(".shot");
+    shot.appendChild(peek);
+    card.addEventListener("pointerleave", () => peek.remove(), { once: true });
+
+    Promise.all([...peek.children].map((img) => img.decode().catch(() => {}))).then(() => {
+      const distance = peek.scrollHeight - shot.clientHeight;
+      if (!peek.isConnected || distance <= 0) return;
+      peek.animate({ transform: ["translateY(0)", `translateY(-${distance}px)`] },
+        { duration: distance * 9, delay: 300, fill: "forwards" });   // 9ms per pixel
+    });
+  });
+}
+
+
+/* ---------- Project page: click a screenshot to see it full screen ---------- */
+(function () {
+  const box = document.createElement("dialog");
+  box.className = "zoom";
+  box.setAttribute("aria-label", "Screenshot viewer");
+  box.innerHTML = `<img alt="">
+    <button type="button" class="zoom-close" aria-label="Close">&times;</button>
+    <button type="button" class="zoom-prev" aria-label="Previous screenshot">&larr;</button>
+    <button type="button" class="zoom-next" aria-label="Next screenshot">&rarr;</button>`;
+  document.body.appendChild(box);
+  const big = box.querySelector("img");
+  const thumbs = () => [...els.detail.querySelectorAll(".th")];
+
+  function show() {
+    big.src = $("gmain").src;
+    big.alt = $("gmain").alt;
+  }
+  function step(by) {
+    const list = thumbs();
+    const now = list.findIndex((t) => t.getAttribute("aria-pressed") === "true");
+    list[(now + by + list.length) % list.length].click();   // the thumbnails stay in step
+    show();
+  }
+
+  els.detail.addEventListener("click", (e) => {
+    if (e.target.id !== "gmain") return;
+    show();
+    box.showModal();
+  });
+  box.addEventListener("click", (e) => {
+    if (e.target.closest(".zoom-prev")) step(-1);
+    else if (e.target.closest(".zoom-next")) step(1);
+    else if (e.target !== big) box.close();   // the close button or the dark background
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.stopPropagation();   // don't also switch to another project
+    e.preventDefault();
+    step(e.key === "ArrowRight" ? 1 : -1);
+  });
+  // Enter on the focused screenshot opens it too
+  els.detail.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.classList.contains("gview")) $("gmain").click();
+  });
+  addEventListener("hashchange", () => box.close());
+})();
