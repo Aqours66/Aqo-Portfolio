@@ -1,0 +1,12 @@
+/* THEME: Subaru dark base (near-black charcoal, warm orange detail) + soft pink accent. Load after style.css */
+:root {
+  --bg: #121216; --surface: #1C1C22; --ink: #F5F3F2; --soft: #D9D4D2; --muted: #B0AAA7;
+  --accent: #F08DB8; --accent-hover: #F5AACB; --accent2: #F59E5B; --mint: #F6C7A0;
+  --bg-rgb: 18, 18, 22; --ink-rgb: 245, 243, 242; --accent-rgb: 240, 141, 184;
+  --accent2-rgb: 245, 158, 91; --mint-rgb: 246, 199, 160; --on-accent: #2A0F1C;
+}
+html, body { background: var(--bg); }
+.lead mark { background: rgba(var(--accent-rgb), .18); color: var(--ink); }
+.principle::before { color: var(--accent2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); }

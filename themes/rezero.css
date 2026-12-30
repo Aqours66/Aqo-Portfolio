@@ -1,0 +1,11 @@
+/* THEME: Re:Zero-inspired palette (deep indigo, silver-white, lavender, ice blue). Load after style.css */
+:root {
+  --bg: #12102A; --surface: #1C1840; --ink: #F3F0FF; --soft: #D6D0F2; --muted: #9A92C7;
+  --accent: #A78BFA; --accent-hover: #C4B5FD; --accent2: #93C5FD; --mint: #E9D5FF;
+  --bg-rgb: 18, 16, 42; --ink-rgb: 243, 240, 255; --accent-rgb: 167, 139, 250;
+  --accent2-rgb: 147, 197, 253; --mint-rgb: 233, 213, 255; --on-accent: #1A1240;
+}
+html, body { background: var(--bg); }
+.lead mark { background: rgba(var(--accent-rgb), .22); color: var(--ink); }
+.principle::before { color: var(--accent2); }
+.btn.primary { background: linear-gradient(135deg, #A78BFA, #93C5FD); color: var(--on-accent); }
