@@ -116,12 +116,16 @@ const PROJECTS = [
     video: "assets/videos/akari-preview.mp4",
     cat: "Elementor sites",
     summary: "Demo project: a Japanese izakaya website with a full-screen menu, dish carousel and table booking form.",
+    problem: "An izakaya website needs to show the food and atmosphere, and make it easy to read the menu and request a table.",
     did: [
       "Built the home, menu, about, gallery and reservation pages in Elementor",
       "Added a full-screen navigation with Japanese and English labels",
       "Laid out a food menu with category tabs and prices",
       "Added a dish carousel, photo gallery and table request form",
     ],
+    // tricky: { issue: "", fix: "" },   // fill in with a real problem you solved, then remove the //
+    result: "A five-page demo site built in Elementor, with the menu, gallery and table request form in one consistent style.",
+    next: "Put it online so visitors can click through it.",
     tags: ["WordPress", "Elementor"],
     alts: [
       "Akari home page",
