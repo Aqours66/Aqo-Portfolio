@@ -26,10 +26,6 @@ const WHATSAPP = ["6019", "792", "8805"].join("");
 const WHATSAPP_MESSAGE = "Hi Ong, I saw your portfolio and I'd like to talk about a website.";
 
 
-/* Contact form. Get a free access key at web3forms.com (enter your email, they send the key),
-   then paste it here. Messages arrive in that inbox. Leave "" and the form stays hidden. */
-const FORM_KEY = "";
-
 /* Availability badge in the hero. Change the text, or leave "" to hide the badge. */
 const AVAILABILITY = "Open to freelance and full-time work";
 
@@ -773,49 +769,6 @@ $("copy").addEventListener("click", async () => {
     note.textContent = `Copy failed. The address is selected, press Ctrl+C or Cmd+C.`;
   }
 });
-
-
-/* ---------- Contact form ---------- */
-
-(function () {
-  const form = $("cform");
-  if (!form || !FORM_KEY) return;          // no key yet: the form stays hidden
-  form.hidden = false;
-
-  const note = $("cformNote");
-  const button = form.querySelector('button[type="submit"]');
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(form));
-    if (data.botcheck) return;             // only bots tick the hidden box
-
-    button.disabled = true;
-    note.textContent = "Sending...";
-    try {
-      const res = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          access_key: FORM_KEY,
-          subject: "New message from your portfolio",
-          from_name: "Portfolio contact form",
-          name: data.name,
-          email: data.email,
-          need: data.need,
-          message: data.message,
-        }),
-      });
-      const result = await res.json();
-      if (!res.ok || !result.success) throw new Error(result.message || "Send failed");
-      form.reset();
-      note.textContent = "Thanks, your message was sent. I'll reply by email.";
-    } catch (err) {
-      note.textContent = `Sorry, that did not send. Please email me at ${EMAIL} instead.`;
-    }
-    button.disabled = false;
-  });
-})();
 
 
 /* ---------- Start ---------- */

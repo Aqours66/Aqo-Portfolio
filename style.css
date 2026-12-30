@@ -1475,20 +1475,6 @@ section[id] { scroll-margin-top: 4.5rem; }
 }
 
 
-/* ---------- Contact form ---------- */
-.cform { display: grid; gap: 1rem; max-width: 36rem; margin: 2.5rem 0 0; padding-top: 2rem; border-top: 1px solid var(--line); }
-.cform[hidden] { display: none; }
-.cform-h { margin: 0; font-size: 1.15rem; }
-.cform-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.cform label { display: grid; gap: .35rem; color: var(--soft); font-size: .9rem; font-weight: 600; }
-.cform input, .cform select, .cform textarea { width: 100%; padding: .7rem .9rem; border: 1px solid var(--line-strong); border-radius: 12px; background: rgba(var(--bg-rgb), .55); color: var(--ink); font: inherit; font-weight: 400; }
-.cform textarea { resize: vertical; min-height: 7rem; }
-.cform input:focus-visible, .cform select:focus-visible, .cform textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
-.cform button { justify-self: start; }
-.cform button:disabled { opacity: .6; cursor: progress; }
-.cform .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.cform-note { min-height: 1.3em; margin: 0; color: var(--soft); font-size: .9rem; }
-@media (max-width: 560px) { .cform-row { grid-template-columns: 1fr; } }
 
 /* ---------- Contact: message builder ---------- */
 .brief { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; align-items: center; text-align: left; }
